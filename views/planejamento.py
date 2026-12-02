@@ -2,7 +2,7 @@ import streamlit as st
 from core.database import get_db_connection
 from core.services import get_meta_categoria, get_gasto_categoria, save_meta_categoria, create_caixinha, add_aporte_caixinha, resgatar_caixinha, delete_caixinha
 
-def show_planejamento():
+def show_planejamento(mes, ano):
     conn = get_db_connection()
     cursor = conn.cursor()
     
