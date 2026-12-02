@@ -2,6 +2,7 @@ import streamlit as st
 from core.database import init_db
 from views.dashboard import show_dashboard
 from views.lancamentos import show_lancamentos
+from datetime import datetime
 
 init_db()
 
