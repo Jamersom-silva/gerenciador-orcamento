@@ -12,6 +12,13 @@ def show_lancamentos():
     ''')
     lancamentos = cursor.fetchall()
     
-    st.table(lancamentos)
+    # Criar a tabela Markdown
+    table = "| ID | Descrição | Valor | Tipo | Categoria | Conta | Data | Status | Parcela Atual | Total Parcelas |\n"
+    table += "|----|-----------|-------|------|-----------|-------|------|--------|--------------|----------------|\n"
+    
+    for lancamento in lancamentos:
+        table += f"| {lancamento[0]} | {lancamento[1]} | {lancamento[2]} | {lancamento[3]} | {lancamento[4]} | {lancamento[5]} | {lancamento[6]} | {lancamento[7]} | {lancamento[8]} | {lancamento[9]} |\n"
+    
+    st.markdown(table)
     
     conn.close()
