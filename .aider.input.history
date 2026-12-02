@@ -1,0 +1,155 @@
+
+# 2026-12-02 15:20:59.204075
++y
+
+# 2026-12-02 17:07:31.492476
++n
+
+# 2026-12-02 17:07:44.035810
++Estruture o projeto seguindo exatamente esta arquitetura de pastas:
++- requirements.txt (com streamlit, pandas, plotly)
++- .gitignore (ignorando __pycache__/, *.db, data/, .env)
++- core/database.py (conexão SQLite em data/orcamento.db, criando a pasta data automaticamente se não existir)
++- core/services.py (regras de negócio)
++- views/dashboard.py (interface do dashboard)
++- views/lancamentos.py (interface de extrato e lançamentos)
++- app.py (arquivo principal Streamlit que integra a barra lateral e as abas)
++
++Implemente a Fase 1 completa em português:
++1. Tabelas no SQLite: 'contas' (id, nome, tipo - ex: Conta Corrente, Cartão de Crédito, Carteira; já criando 3 contas padrão se o banco estiver vazio) e 'transacoes' (id, descricao, valor, tipo ['Receita' ou 'Despesa'], categoria, conta_id, data, status ['Pago' ou 'Pendente'], parcela_atual, total_parcelas, grupo_parcela_id).
++2. Barra lateral no app.py: filtro global de Mês e Ano (padrão mês/ano atual) e formulário rápido para adicionar Receita ou Despesa com opção de parcelamento (1x até 24x). Se parcelado, criar automaticamente N registros nos meses subsequentes com descrição no formato "Descrição (1/N)".
++3. views/dashboard.py: cards (st.metric) com Total Receitas, Total Despesas (Pago + Pendente), Saldo Previsto do Mês e Saldo Já Pago; gráfico de rosca (Plotly) de despesas por categoria e gráfico de barras por conta/cartão.
++4. views/lancamentos.py: tabela interativa com filtro por Conta, Categoria e Status, botão para alternar status entre Pendente/Pago e opção para excluir transação (com opção de excluir apenas a parcela ou todo o parcelamento).
++
+
+# 2026-12-02 17:15:06.021058
++y
+
+# 2026-12-02 17:19:36.157549
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 17:21:03.387403
++Remova qualquer importação e uso da biblioteca 'pandas' em todos os arquivos do projeto (views/dashboard.py, views/lancamentos.py, core/services.py, app.py e requirements.txt). Use apenas listas, dicionários nativos do Python e o módulo padrão 'datetime' para manipular os dados e alimentar as tabelas do Streamlit e gráficos do Plotly.
+
+# 2026-12-02 17:33:33.025391
++Implemente a Fase 2 do Gerenciador de Orçamento em português, mantendo a arquitetura atual (sem usar pandas, usando apenas Python nativo, sqlite3, streamlit e plotly):
++
++1. Banco de Dados (core/database.py):
++   - Crie a tabela 'metas_categoria' (categoria TEXT PRIMARY KEY, limite_mensal REAL).
++   - Crie a tabela 'caixinhas' (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, valor_objetivo REAL, valor_atual REAL, prazo TEXT).
++   - Na tabela 'transacoes', garanta o suporte a 'recorrente' (INTEGER 0 ou 1) para despesas fixas.
++
++2. Regras de Negócio (core/services.py):
++   - Funções para salvar/atualizar metas por categoria e calcular o percentual gasto no mês selecionado.
++   - Função para "Importar Despesas Fixas do Mês Anterior" (copiando transações marcadas como recorrentes para o mês/ano atual sem duplicar se já existirem).
++   - Funções CRUD para Caixinhas/Objetivos (criar caixinha, adicionar aporte, resgatar valor e excluir).
++
++3. Nova Tela (views/planejamento.py) e Navegação (app.py):
++   - Adicione a aba/página "Planejamento & Metas" no app.py.
++   - Na tela views/planejamento.py, crie duas seções:
++     a) Tetos por Categoria: formulário para definir o limite mensal de cada categoria e exibição de barras de progresso (st.progress) mostrando gasto atual vs. teto, com alerta amarelo acima de 80% e vermelho acima de 100%.
++     b) Caixinhas & Objetivos: cards mostrando cada objetivo, valor acumulado vs. meta, barra de progresso e botões rápidos para aportar ou resgatar valores.
++   - Na barra lateral do app.py, adicione o checkbox "Despesa Fixa / Recorrente" no formulário de lançamento e um botão para "Importar Despesas Fixas do Mês Anterior".
++
+
+# 2026-12-02 17:51:41.215340
++y
+
+# 2026-12-02 18:08:30.776508
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 18:11:45.911028
++Em todos os arquivos de visualização (views/dashboard.py, views/lancamentos.py, views/planejamento.py), remova totalmente o uso de 'plotly.express' (px) porque ele tenta importar o pandas internamente. Substitua todos os gráficos por 'plotly.graph_objects' (import plotly.graph_objects as go), usando go.Figure(data=[go.Pie(...)]) para gráficos de pizza/rosca e go.Figure(data=[go.Bar(...)]) para gráficos de barras.
++
+
+# 2026-12-02 18:29:27.755448
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 18:30:11.036240
++clean
+
+# 2026-12-02 18:31:57.208657
++n
+
+# 2026-12-02 18:32:21.416906
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 18:37:27.156646
++Em views/lancamentos.py (e qualquer outro arquivo em views/), substitua st.table() e st.dataframe() por uma renderização nativa usando st.markdown() em formato de tabela Markdown ou linhas com st.columns(), sem usar st.table ou st.dataframe.
++
+
+# 2026-12-02 18:37:31.303199
++y
+
+# 2026-12-02 18:38:59.945137
++/run python -m pip uninstall -y pandas
++
+
+# 2026-12-02 18:39:04.112020
++y
+
+# 2026-12-02 18:39:09.651588
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 18:41:10.946819
++Implemente a Fase 3 do Gerenciador de Orçamento em português, mantendo o projeto 100% sem pandas (usando apenas o módulo nativo 'csv', 'datetime', 'sqlite3' e 'streamlit'):
++
++1. Crie o arquivo core/importer.py contendo:
++   - Função ler_csv_extrato(arquivo_bytes): detecta automaticamente o separador (',' ou ';') e o encoding (utf-8 ou latin-1), lê as colunas comuns de extratos bancários brasileiros (Data, Descrição/Título/Histórico, Valor) e normaliza para uma lista de dicionários.
++   - Função categorizar_automaticamente(descricao): classifica a transação por palavras-chave em português (ex: uber/99/posto -> Transporte; ifood/mercado/restaurante/padaria -> Alimentação; aluguel/energia/agua/internet -> Moradia; farmacia/hospital -> Saúde; netflix/spotify/cinema -> Lazer; salario/pix recebido -> Salário; caso contrário -> Outros).
++   - Função verificar_duplicata(data, descricao, valor, conta_id): verifica no SQLite se já existe um lançamento idêntico para evitar importar a mesma compra duas vezes.
++
++2. Na tela views/lancamentos.py (ou em uma subseção "Importar Extrato CSV"):
++   - Adicione um st.file_uploader aceitando arquivos .csv e um seletor da Conta/Cartão de destino.
++   - Exiba uma pré-visualização das transações lidas com a categoria sugerida automaticamente (permitindo que o usuário ajuste a categoria ou desmarque itens antes de confirmar) e destacando possíveis duplicatas já cadastradas.
++   - Botão "Confirmar Importação" que salva todos os itens selecionados no banco de dados e atualiza a tela.
++
+
+# 2026-12-02 18:48:46.915461
++y
+
+# 2026-12-02 19:07:41.211587
++Implemente a Fase 4 (final) do Gerenciador de Orçamento em português, mantendo o projeto 100% sem pandas (usando apenas Python nativo, sqlite3, csv, calendar, datetime, streamlit e plotly):
++
++1. Regras de Negócio (core/services.py):
++   - Função gerar_insights_mensais(mes, ano):
++     a) Calcula a projeção de gastos e saldo para o fim do mês com base na média diária de gastos até o dia atual (usando calendar.monthrange para saber os dias do mês).
++     b) Compara o total de despesas do mês atual com o mês anterior, retornando a variação percentual.
++     c) Identifica a maior despesa única do mês e a categoria com maior volume de gastos.
++   - Função exportar_transacoes_csv(mes, ano): gera uma string CSV (separada por ';', formatada em português com vírgula decimal) contendo todas as transações do mês/ano filtrado.
++
++2. Dashboard Inteligente (views/dashboard.py e app.py):
++   - Garanta que show_dashboard(mes, ano) receba mes e ano como parâmetros e filtre os dados corretamente.
+
+# 2026-12-02 19:17:13.580135
++y
+
+# 2026-12-02 19:45:20.365610
++/run python -m streamlit run app.py
+
+# 2026-12-02 19:46:05.569738
++No arquivo core/importer.py, remova totalmente a importação e o uso da biblioteca 'chardet'. Para decodificar os bytes do arquivo CSV, use apenas Python nativo tentando primeiro arquivo_bytes.decode('utf-8-sig') e, se der UnicodeDecodeError, fazendo fallback para arquivo_bytes.decode('latin-1').
++
+
+# 2026-12-02 19:56:04.649951
++/run python -m streamlit run app.py
++
+
+# 2026-12-02 19:57:42.711333
++Analise todos os arquivos atuais do projeto (app.py, requirements.txt, core/ e views/) e crie um arquivo README.md completo, profissional e bem formatado em português (Brasil).
++
++O README.md deve conter exatamente estas seções:
++1. Título com emoji e uma descrição objetiva do Gerenciador de Orçamento Pessoal (100% local, offline e sem dependência de pandas).
++2. Principais Funcionalidades (divididas em tópicos claros cobrindo Dashboard & Insights, Lançamentos & Parcelamentos, Importação de Extrato CSV, Planejamento/Metas/Caixinhas e Backup/Exportação).
++3. Tecnologias Utilizadas (Python, Streamlit, Plotly, SQLite3).
++4. Arquitetura do Projeto (mostrando a árvore de pastas atual e a responsabilidade de cada arquivo).
++5. Como Instalar e Executar localmente no Windows/Linux/Mac (passo a passo com git clone, pip install -r requirements.txt e streamlit run app.py).
++
+
+# 2026-12-02 19:57:44.145064
++y
