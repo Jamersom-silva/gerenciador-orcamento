@@ -31,7 +31,25 @@ def init_db():
             status TEXT NOT NULL,
             parcela_atual INTEGER NOT NULL,
             total_parcelas INTEGER NOT NULL,
-            grupo_parcela_id INTEGER
+            grupo_parcela_id INTEGER,
+            recorrente INTEGER DEFAULT 0
+        )
+    ''')
+    
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS metas_categoria (
+            categoria TEXT PRIMARY KEY,
+            limite_mensal REAL
+        )
+    ''')
+    
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS caixinhas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome TEXT NOT NULL,
+            valor_objetivo REAL NOT NULL,
+            valor_atual REAL NOT NULL,
+            prazo TEXT NOT NULL
         )
     ''')
     
