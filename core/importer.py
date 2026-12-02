@@ -1,15 +1,9 @@
 import csv
-import chardet
 import sqlite3
 from datetime import datetime
 
-def detect_separator_and_encoding(file_bytes):
-    # Detect encoding
-    result = chardet.detect(file_bytes)
-    encoding = result['encoding']
-    
-    # Detect separator
-    sample = file_bytes[:1024].decode(encoding)
+def detect_separator(file_bytes):
+    sample = file_bytes[:1024].decode('utf-8-sig')
     if ',' in sample and ';' not in sample:
         separator = ','
     elif ';' in sample and ',' not in sample:
@@ -17,10 +11,17 @@ def detect_separator_and_encoding(file_bytes):
     else:
         separator = ','
     
-    return separator, encoding
+    return separator
 
 def ler_csv_extrato(arquivo_bytes):
-    separator, encoding = detect_separator_and_encoding(arquivo_bytes)
+    try:
+        encoding = 'utf-8-sig'
+        sample = arquivo_bytes[:1024].decode(encoding)
+    except UnicodeDecodeError:
+        encoding = 'latin-1'
+        sample = arquivo_bytes[:1024].decode(encoding)
+    
+    separator = detect_separator(arquivo_bytes)
     
     with open(arquivo_bytes, 'r', encoding=encoding, newline='') as csvfile:
         reader = csv.DictReader(csvfile, delimiter=separator)
